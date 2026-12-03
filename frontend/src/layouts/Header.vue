@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { aiToolsApi } from '@/api'
+import NavIcon from '@/components/NavIcon.vue'
 import logoTop from '@/assets/images/logo.png'
 
 const router = useRouter()
@@ -13,7 +14,8 @@ const externalLinks = {
   createAgent: 'https://agent.ynu.edu.cn/',
   submitWork: '/admin/teams',
   agentPlaza: '/agent-center',
-  llmPlatform: 'https://new-api-itc.ynu.edu.cn/',
+  llmLocal: 'https://new-api-itc.ynu.edu.cn/',
+  llmAli: 'https://aigc.ynu.edu.cn/',
   computeService: '/compute-platform',
   contact: '/contact',
   signup: '/login',
@@ -31,44 +33,58 @@ onMounted(async () => {
   }
 })
 
-interface NavLeaf {
+interface NavNode {
   label: string
   path?: string
   externalUrl?: string
+  icon?: string
+  children?: NavNode[]
 }
 
-interface NavItem extends NavLeaf {
-  children?: NavLeaf[]
-}
-
-const navItems = computed<NavItem[]>(() => [
-  { label: '首页', path: '/' },
-  { label: '大模型服务', externalUrl: externalLinks.llmPlatform },
-  { label: '算力服务', path: externalLinks.computeService },
-  { label: '创建智能体', externalUrl: externalLinks.createAgent },
+const navItems = computed<NavNode[]>(() => [
+  { label: '首页', path: '/', icon: 'home' },
+  {
+    label: '大模型服务',
+    icon: 'llm',
+    children: [
+      { label: '本地大模型服务', externalUrl: externalLinks.llmLocal, icon: 'llm-local' },
+      { label: '阿里大模型服务', externalUrl: externalLinks.llmAli, icon: 'llm-ali' },
+    ],
+  },
+  { label: '算力服务', path: externalLinks.computeService, icon: 'compute' },
+  {
+    label: '智能体服务',
+    icon: 'agent',
+    children: [
+      { label: '创建智能体', externalUrl: externalLinks.createAgent, icon: 'agent-create' },
+      {
+        label: '智能体大赛',
+        icon: 'agent-comp',
+        children: [
+          { label: '大赛方案', path: '/competition-plan', icon: 'comp-plan' },
+          { label: '作品提交', externalUrl: externalLinks.submitWork, icon: 'comp-submit' },
+          { label: '参赛作品', path: '/works', icon: 'comp-works' },
+          { label: '课程资料', path: '/materials', icon: 'comp-materials' },
+        ],
+      },
+      { label: '智能体广场', path: externalLinks.agentPlaza, icon: 'agent-plaza' },
+    ],
+  },
   {
     label: 'AI工具',
     path: '/aitools',
+    icon: 'aitool',
     ...(aitoolCategories.value.length
       ? {
           children: aitoolCategories.value.map((name) => ({
             label: name,
             path: `/aitools#${name}`,
+            icon: `aitool-cat:${name}`,
           })),
         }
       : {}),
   },
-  {
-    label: '智能体大赛',
-    children: [
-      { label: '大赛方案', path: '/competition-plan' },
-      { label: '作品提交', externalUrl: externalLinks.submitWork },
-      { label: '参赛作品', path: '/works' },
-      { label: '课程资料', path: '/materials' },
-    ],
-  },
-  { label: '智能体广场', externalUrl: externalLinks.agentPlaza },
-  { label: '联系我们', path: '/contact' },
+  { label: '联系我们', path: '/contact', icon: 'contact' },
 ])
 
 const openExternal = (url: string) => {
@@ -79,7 +95,7 @@ const openExternal = (url: string) => {
   }
 }
 
-const goTo = (item: NavLeaf) => {
+const goTo = (item: NavNode) => {
   if (item.externalUrl) {
     openExternal(item.externalUrl)
     return
@@ -98,11 +114,15 @@ const activeDropdown = ref<string | null>(null)
 const openDropdown = (label: string | null) => {
   activeDropdown.value = label
 }
+// 三级子菜单展开状态（桌面端）
+const openSub = ref<string | null>(null)
 
-// 桌面端：子菜单命中当前路由时，父项高亮
-const isChildActive = (item: NavItem) => {
+// 桌面端：子菜单（含多级）命中当前路由时，父项高亮
+const isChildActive = (item: NavNode): boolean => {
   if (!item.children) return false
-  return item.children.some((child) => child.path && isActivePath(child.path))
+  return item.children.some(
+    (child) => (child.path && isActivePath(child.path)) || isChildActive(child)
+  )
 }
 
 const isActivePath = (path: string) => {
@@ -113,21 +133,26 @@ const isActivePath = (path: string) => {
   return route.path.startsWith(pathOnly)
 }
 
-const isActive = (item: NavItem) => {
+const isActive = (item: NavNode) => {
   if (item.children) return isChildActive(item)
   if (!item.path) return false
   return isActivePath(item.path)
 }
 
-// 移动端抽屉
+// 移动端抽屉：一级、二级手风琴分开存，避免互相挤掉展开状态
 const mobileOpen = ref(false)
 const mobileExpanded = ref<string | null>(null)
+const mobileSubExpanded = ref<string | null>(null)
 
 const toggleMobileExpand = (label: string) => {
   mobileExpanded.value = mobileExpanded.value === label ? null : label
 }
 
-const handleMobileClick = (item: NavItem) => {
+const toggleMobileSubExpand = (label: string) => {
+  mobileSubExpanded.value = mobileSubExpanded.value === label ? null : label
+}
+
+const handleMobileClick = (item: NavNode) => {
   if (item.children) {
     toggleMobileExpand(item.label)
     return
@@ -136,7 +161,11 @@ const handleMobileClick = (item: NavItem) => {
   mobileOpen.value = false
 }
 
-const handleMobileChildClick = (child: NavLeaf) => {
+const handleMobileChildClick = (child: NavNode) => {
+  if (child.children) {
+    toggleMobileExpand(child.label)
+    return
+  }
   goTo(child)
   mobileOpen.value = false
 }
@@ -147,10 +176,13 @@ watch(
   () => {
     mobileOpen.value = false
     activeDropdown.value = null
+    openSub.value = null
+    mobileExpanded.value = null
+    mobileSubExpanded.value = null
   }
 )
 
-const hasChildren = (item: NavItem) => !!item.children?.length
+const hasChildren = (item: NavNode) => !!item.children?.length
 
 const userInitial = computed(
   () => (authStore.user?.nickname || authStore.user?.username || 'U')[0].toUpperCase()
@@ -189,7 +221,8 @@ const handleLogout = () => {
               :class="{ 'text-[#0071e3]': isActive(item) }"
               @click="item.children ? openDropdown(activeDropdown === item.label ? null : item.label) : goTo(item)"
             >
-              <span class="nav-btn-label flex items-center gap-[4px]">
+              <span class="nav-btn-label flex items-center gap-[6px]">
+                <NavIcon :name="item.icon" />
                 {{ item.label }}
                 <svg
                   v-if="hasChildren(item)"
@@ -211,37 +244,98 @@ const handleLogout = () => {
               ></p>
             </button>
 
-            <!-- 下拉子菜单：毛玻璃圆角面板 -->
+            <!-- 下拉子菜单：毛玻璃圆角面板（支持多级） -->
             <Transition name="dropdown">
               <div
                 v-if="hasChildren(item) && activeDropdown === item.label"
                 class="dropdown-panel absolute left-1/2 -translate-x-1/2 top-full min-w-[180px] whitespace-nowrap glass rounded-[20px] shadow-[0_20px_60px_rgba(29,42,68,0.18)] p-[8px]"
                 :class="{ 'cols-2': (item.children?.length || 0) > 6 }"
               >
-                <button
-                  v-for="child in item.children"
-                  :key="child.label"
-                  type="button"
-                  class="w-full border-0 bg-transparent px-[16px] py-[10px] flex items-center justify-between text-[15px] text-[#1d1d1f] transition-all duration-200 cursor-pointer rounded-[14px] hover:text-[#0071e3] hover:bg-[#0071e3]/8"
-                  :class="{ 'text-[#0071e3] bg-[#0071e3]/8': child.path && isActivePath(child.path) }"
-                  @click="goTo(child); openDropdown(null)"
-                >
-                  {{ child.label }}
-                  <svg
-                    v-if="child.externalUrl && child.externalUrl.startsWith('http')"
-                    class="w-[13px] h-[13px] text-[#a1a1a6]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                <template v-for="child in item.children" :key="child.label">
+                  <!-- 三级子菜单：hover 展开 -->
+                  <div
+                    v-if="child.children"
+                    class="submenu-group relative"
+                    @mouseenter="openSub = child.label"
+                    @mouseleave="openSub = null"
                   >
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <path d="M15 3h6v6" />
-                    <path d="M10 14L21 3" />
-                  </svg>
-                </button>
+                    <button
+                      type="button"
+                      class="w-full border-0 bg-transparent px-[16px] py-[10px] flex items-center justify-between gap-[8px] text-[15px] text-[#1d1d1f] transition-all duration-200 cursor-pointer rounded-[14px] hover:text-[#0071e3] hover:bg-[#0071e3]/8"
+                      :class="{ 'text-[#0071e3] bg-[#0071e3]/8': isChildActive(child) }"
+                      @click="openSub = openSub === child.label ? null : child.label"
+                    >
+                      <span class="flex items-center gap-[8px]"><NavIcon :name="child.icon" />{{ child.label }}</span>
+                      <svg
+                        class="w-[13px] h-[13px] text-[#a1a1a6] transition-transform duration-200"
+                        :class="{ 'rotate-180': openSub === child.label }"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                    <Transition name="dropdown">
+                      <div
+                        v-if="openSub === child.label"
+                        class="submenu-panel absolute left-full top-[-8px] ml-[6px] min-w-[160px] rounded-[16px] bg-white shadow-[0_20px_60px_rgba(29,42,68,0.18)] p-[8px]"
+                      >
+                        <button
+                          v-for="leaf in child.children"
+                          :key="leaf.label"
+                          type="button"
+                          class="w-full border-0 bg-transparent px-[16px] py-[10px] flex items-center justify-between gap-[8px] text-[15px] text-[#1d1d1f] transition-all duration-200 cursor-pointer rounded-[14px] hover:text-[#0071e3] hover:bg-[#0071e3]/8"
+                          :class="{ 'text-[#0071e3] bg-[#0071e3]/8': leaf.path && isActivePath(leaf.path) }"
+                          @click="goTo(leaf); openDropdown(null); openSub = null"
+                        >
+                          <span class="flex items-center gap-[8px]"><NavIcon :name="leaf.icon" />{{ leaf.label }}</span>
+                          <svg
+                            v-if="leaf.externalUrl && leaf.externalUrl.startsWith('http')"
+                            class="w-[13px] h-[13px] text-[#a1a1a6]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                            <path d="M15 3h6v6" />
+                            <path d="M10 14L21 3" />
+                          </svg>
+                        </button>
+                      </div>
+                    </Transition>
+                  </div>
+                  <!-- 普通叶子项 -->
+                  <button
+                    v-else
+                    type="button"
+                    class="w-full border-0 bg-transparent px-[16px] py-[10px] flex items-center justify-between gap-[8px] text-[15px] text-[#1d1d1f] transition-all duration-200 cursor-pointer rounded-[14px] hover:text-[#0071e3] hover:bg-[#0071e3]/8"
+                    :class="{ 'text-[#0071e3] bg-[#0071e3]/8': child.path && isActivePath(child.path) }"
+                    @click="goTo(child); openDropdown(null)"
+                  >
+                    <span class="flex items-center gap-[8px]"><NavIcon :name="child.icon" />{{ child.label }}</span>
+                    <svg
+                      v-if="child.externalUrl && child.externalUrl.startsWith('http')"
+                      class="w-[13px] h-[13px] text-[#a1a1a6]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <path d="M15 3h6v6" />
+                      <path d="M10 14L21 3" />
+                    </svg>
+                  </button>
+                </template>
               </div>
             </Transition>
           </div>
@@ -312,7 +406,7 @@ const handleLogout = () => {
                 :class="{ 'text-[#0071e3]': isActive(item) }"
                 @click="toggleMobileExpand(item.label)"
               >
-                {{ item.label }}
+                <span class="flex items-center gap-[8px]"><NavIcon :name="item.icon" />{{ item.label }}</span>
                 <svg
                   class="w-[16px] h-[16px] transition-transform duration-300"
                   :class="{ 'rotate-180': mobileExpanded === item.label }"
@@ -327,30 +421,81 @@ const handleLogout = () => {
                 </svg>
               </button>
               <div v-if="mobileExpanded === item.label" class="pb-[8px]">
-                <button
-                  v-for="child in item.children"
-                  :key="child.label"
-                  type="button"
-                  class="w-full border-0 bg-transparent py-[12px] pl-[16px] flex items-center justify-between text-[15px] text-[#515154] transition-colors cursor-pointer hover:text-[#0071e3]"
-                  :class="{ 'text-[#0071e3]': child.path && isActivePath(child.path) }"
-                  @click="handleMobileChildClick(child)"
-                >
-                  {{ child.label }}
-                  <svg
-                    v-if="child.externalUrl && child.externalUrl.startsWith('http')"
-                    class="w-[13px] h-[13px] text-[#a1a1a6]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                <template v-for="child in item.children" :key="child.label">
+                  <!-- 三级子菜单：二级手风琴 -->
+                  <div v-if="child.children">
+                    <button
+                      type="button"
+                      class="w-full border-0 bg-transparent py-[12px] pl-[16px] flex items-center justify-between text-[15px] text-[#515154] transition-colors cursor-pointer hover:text-[#0071e3]"
+                      :class="{ 'text-[#0071e3]': isChildActive(child) }"
+                      @click="toggleMobileSubExpand(child.label)"
+                    >
+                      <span class="flex items-center gap-[8px]"><NavIcon :name="child.icon" />{{ child.label }}</span>
+                      <svg
+                        class="w-[14px] h-[14px] transition-transform duration-300"
+                        :class="{ 'rotate-180': mobileSubExpanded === child.label }"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                    <div v-if="mobileSubExpanded === child.label" class="pb-[6px]">
+                      <button
+                        v-for="leaf in child.children"
+                        :key="leaf.label"
+                        type="button"
+                        class="w-full border-0 bg-transparent py-[11px] pl-[32px] flex items-center justify-between text-[14px] text-[#86868b] transition-colors cursor-pointer hover:text-[#0071e3]"
+                        :class="{ 'text-[#0071e3]': leaf.path && isActivePath(leaf.path) }"
+                        @click="handleMobileChildClick(leaf)"
+                      >
+                        <span class="flex items-center gap-[8px]"><NavIcon :name="leaf.icon" />{{ leaf.label }}</span>
+                        <svg
+                          v-if="leaf.externalUrl && leaf.externalUrl.startsWith('http')"
+                          class="w-[13px] h-[13px] text-[#a1a1a6]"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                          <path d="M15 3h6v6" />
+                          <path d="M10 14L21 3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <!-- 普通叶子项 -->
+                  <button
+                    v-else
+                    type="button"
+                    class="w-full border-0 bg-transparent py-[12px] pl-[16px] flex items-center justify-between text-[15px] text-[#515154] transition-colors cursor-pointer hover:text-[#0071e3]"
+                    :class="{ 'text-[#0071e3]': child.path && isActivePath(child.path) }"
+                    @click="handleMobileChildClick(child)"
                   >
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <path d="M15 3h6v6" />
-                    <path d="M10 14L21 3" />
-                  </svg>
-                </button>
+                    <span class="flex items-center gap-[8px]"><NavIcon :name="child.icon" />{{ child.label }}</span>
+                    <svg
+                      v-if="child.externalUrl && child.externalUrl.startsWith('http')"
+                      class="w-[13px] h-[13px] text-[#a1a1a6]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <path d="M15 3h6v6" />
+                      <path d="M10 14L21 3" />
+                    </svg>
+                  </button>
+                </template>
               </div>
             </div>
 
@@ -362,7 +507,7 @@ const handleLogout = () => {
               :class="{ 'text-[#0071e3]': isActive(item) }"
               @click="handleMobileClick(item)"
             >
-              {{ item.label }}
+              <span class="flex items-center gap-[8px]"><NavIcon :name="item.icon" />{{ item.label }}</span>
               <svg
                 v-if="item.externalUrl && item.externalUrl.startsWith('http')"
                 class="w-[14px] h-[14px] text-[#a1a1a6]"
@@ -419,6 +564,11 @@ const handleLogout = () => {
 /* 子菜单面板：完全不透明，避免文字与页面内容重叠 */
 .dropdown-panel {
   background: #ffffff;
+}
+
+/* 三级子菜单面板 */
+.submenu-panel {
+  z-index: 10;
 }
 
 /* AI工具分类较多时，子菜单双列排布 */
