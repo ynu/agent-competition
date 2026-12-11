@@ -239,8 +239,8 @@ const handleLogout = () => {
                 </svg>
               </span>
               <p
-                class="nav-btn-dot w-[20px] h-[3px] rounded-full transition-all duration-300"
-                :class="isActive(item) ? 'bg-gradient-to-r from-[#0090ff] to-[#6a5cff] scale-x-100' : 'bg-gradient-to-r from-[#0090ff] to-[#6a5cff] scale-x-0'"
+                class="nav-btn-dot"
+                :class="{ 'is-on': isActive(item) || activeDropdown === item.label }"
               ></p>
             </button>
 
@@ -595,13 +595,18 @@ const handleLogout = () => {
   transform: translateY(-2px);
 }
 
-/* 底部渐变指示条：hover 时从中间展开 */
+/* 底部渐变指示条：长度跟随 nav item，hover 弹性展开，active/下拉展开时常亮流光 */
 .nav-btn-dot {
+  width: 100%;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0090ff, #6a5cff, #0090ff);
+  background-size: 200% 100%;
   transform: scaleX(0);
   transform-origin: center;
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.35s ease;
+  transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s ease;
 }
 
 .nav-btn:hover .nav-btn-dot {
@@ -609,14 +614,27 @@ const handleLogout = () => {
   opacity: 0.55;
 }
 
-.nav-btn-dot.scale-x-100 {
+.nav-btn-dot.is-on {
+  transform: scaleX(1);
+  opacity: 1;
+  animation: nav-ind-flow 2.4s linear infinite;
+  box-shadow: 0 0 8px rgba(0, 144, 255, 0.5), 0 0 2px rgba(106, 92, 255, 0.6);
+}
+
+.nav-btn:hover .nav-btn-dot.is-on {
   transform: scaleX(1);
   opacity: 1;
 }
 
-.nav-btn:hover .nav-btn-dot.scale-x-100 {
-  transform: scaleX(1);
-  opacity: 1;
+@keyframes nav-ind-flow {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-btn-dot.is-on {
+    animation: none;
+  }
 }
 
 /* 柔光扫过效果 */

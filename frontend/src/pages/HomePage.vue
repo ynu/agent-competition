@@ -433,75 +433,117 @@ onMounted(async () => {
           <div v-reveal="{ direction: 'right', delay: 200 }" class="overflow-hidden rounded-[20px] shadow-[0_16px_48px_rgba(29,42,68,0.16)]">
             <svg viewBox="0 0 420 320" class="h-auto w-full" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="hp-gpu-bg" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id="hp-dc-bg" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#0b1220"/>
-                  <stop offset="100%" stop-color="#16233c"/>
+                  <stop offset="100%" stop-color="#12233a"/>
                 </linearGradient>
-                <linearGradient id="hp-gpu-chip" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#30d158"/>
-                  <stop offset="50%" stop-color="#00c6ff"/>
-                  <stop offset="100%" stop-color="#7b5cff">
-                    <animate attributeName="stop-color" values="#7b5cff;#30d158;#7b5cff" dur="3s" repeatCount="indefinite"/>
-                  </stop>
+                <linearGradient id="hp-dc-rack" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1d2b45"/>
+                  <stop offset="100%" stop-color="#152238"/>
                 </linearGradient>
-                <filter id="hp-gpu-glow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="3" result="b"/>
-                  <feMerge>
-                    <feMergeNode in="b"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
+                <linearGradient id="hp-dc-fan" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#00c6ff"/>
+                  <stop offset="100%" stop-color="#30d158"/>
+                </linearGradient>
               </defs>
-              <rect width="420" height="320" rx="20" fill="url(#hp-gpu-bg)"/>
-              <!-- 电路走线:光脉冲沿线路流动 -->
+              <rect width="420" height="320" rx="20" fill="url(#hp-dc-bg)"/>
+              <!-- 网格地面透视线 -->
+              <g stroke="#1c2d47" stroke-width="1">
+                <path d="M0 262h420M30 320l52-58M130 320l34-58M290 320l-34-58M390 320l-52-58"/>
+                <path d="M96 262l-26 58M324 262l26 58" opacity=".6"/>
+              </g>
+              <ellipse cx="210" cy="268" rx="180" ry="14" fill="#0a1526" opacity=".8"/>
+
+              <!-- 左侧机柜:双风扇旋转 + 指示灯 + 热气流上升 -->
+              <g class="hp-dc-unit">
+                <rect x="52" y="88" width="104" height="176" rx="8" fill="url(#hp-dc-rack)" stroke="#334a6b" stroke-width="2"/>
+                <g class="hp-dc-fanspin" style="transform-origin:78px 128px">
+                  <path d="M78 128c0-13 5-21 5-21s5 8 5 21-5 21-5 21-5-8-5-21ZM78 128c11-7 21-7 21-7s-6 8-19 14-21 7-21 7 6-8 19-14ZM78 128c-11 7-21 7-21 7s6-8 19-14 21-7 21-7-6 8-19 14Z" fill="url(#hp-dc-fan)" opacity=".9"/>
+                </g>
+                <circle cx="78" cy="128" r="4.5" fill="#0b1220"/>
+                <g class="hp-dc-fanspin hp-dc-spin2" style="transform-origin:78px 196px">
+                  <path d="M78 196c0-13 5-21 5-21s5 8 5 21-5 21-5 21-5-8-5-21ZM78 196c11-7 21-7 21-7s-6 8-19 14-21 7-21 7 6-8 19-14ZM78 196c-11 7-21 7-21 7s6-8 19-14 21-7 21-7-6 8-19 14Z" fill="url(#hp-dc-fan)" opacity=".9"/>
+                </g>
+                <circle cx="78" cy="196" r="4.5" fill="#0b1220"/>
+                <g stroke="#334a6b" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M100 116v24M110 116v24M120 116v24M100 184v24M110 184v24M120 184v24"/>
+                </g>
+                <rect x="98" y="150" width="46" height="10" rx="5" fill="#0b1220"/>
+                <circle cx="104" cy="155" r="3" fill="#30d158">
+                  <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="114" cy="155" r="3" fill="#00c6ff">
+                  <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/>
+                </circle>
+                <g class="hp-dc-heat">
+                  <path d="M74 262c-4-8 4-12 0-20" stroke="#00c6ff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                  <path d="M88 262c-4-8 4-12 0-20" stroke="#30d158" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+                </g>
+              </g>
+
+              <!-- 右侧机柜:服务器层 + 灯序闪烁 + 吞吐条 -->
+              <g class="hp-dc-unit hp-dc-u2">
+                <rect x="264" y="88" width="104" height="176" rx="8" fill="url(#hp-dc-rack)" stroke="#334a6b" stroke-width="2"/>
+                <g fill="#0b1220" stroke="#334a6b" stroke-width="1.4">
+                  <rect x="276" y="102" width="80" height="26" rx="4"/>
+                  <rect x="276" y="136" width="80" height="26" rx="4"/>
+                  <rect x="276" y="170" width="80" height="26" rx="4"/>
+                </g>
+                <g fill="#30d158">
+                  <circle cx="286" cy="115" r="2.6"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
+                  <circle cx="295" cy="115" r="2.6"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/></circle>
+                  <circle cx="286" cy="149" r="2.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.1s" repeatCount="indefinite"/></circle>
+                  <circle cx="295" cy="149" r="2.6"><animate attributeName="opacity" values="1;0.3;1" dur="1.1s" repeatCount="indefinite"/></circle>
+                  <circle cx="286" cy="183" r="2.6"><animate attributeName="opacity" values="1;0.25;1" dur="0.8s" begin="0.3s" repeatCount="indefinite"/></circle>
+                </g>
+                <g class="hp-dc-eq" fill="#00c6ff">
+                  <rect x="312" y="112" width="4" height="8" rx="2"/>
+                  <rect x="320" y="110" width="4" height="10" rx="2"/>
+                  <rect x="328" y="114" width="4" height="6" rx="2"/>
+                  <rect x="336" y="111" width="4" height="9" rx="2"/>
+                </g>
+                <path d="M312 146h34M312 152h22" stroke="#5b6b85" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <path d="M312 180h34M312 186h28" stroke="#5b6b85" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <text x="316" y="132" fill="#9bd8ff" font-size="9" font-family="monospace">GPU-01</text>
+                <text x="316" y="166" fill="#9bd8ff" font-size="9" font-family="monospace">GPU-02</text>
+                <text x="316" y="200" fill="#9bd8ff" font-size="9" font-family="monospace">GPU-03</text>
+                <g class="hp-dc-heat hp-dc-heat2">
+                  <path d="M338 262c-4-9 4-13 0-22" stroke="#00c6ff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                  <path d="M352 262c-4-9 4-13 0-22" stroke="#30d158" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+                </g>
+              </g>
+
+              <!-- 中央:数据流沿光路往返两机柜 + 核心脉冲 -->
               <g stroke="#2b3a55" stroke-width="2" fill="none">
-                <path id="hp-t1" d="M60 80 h60 v40 h50"/>
-                <path id="hp-t2" d="M360 240 h-70 v-40 h-40"/>
-                <path d="M80 250 h80"/>
-                <path d="M340 90 h-50"/>
+                <path id="hp-dc-link" d="M160 176h100"/>
               </g>
-              <circle r="4" fill="#00c6ff" filter="url(#hp-gpu-glow)">
-                <animateMotion dur="1.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
-                  <mpath href="#hp-t1"/>
+              <circle r="4" fill="#00c6ff" filter="url(#hp-dc-glow)">
+                <animateMotion dur="1.5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+                  <mpath href="#hp-dc-link"/>
                 </animateMotion>
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.5s" repeatCount="indefinite"/>
               </circle>
-              <circle r="4" fill="#30d158" filter="url(#hp-gpu-glow)">
-                <animateMotion dur="1.9s" begin="0.6s" repeatCount="indefinite">
-                  <mpath href="#hp-t2"/>
+              <circle r="4" fill="#30d158" filter="url(#hp-dc-glow)">
+                <animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear">
+                  <mpath href="#hp-dc-link"/>
                 </animateMotion>
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.9s" begin="0.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.8s" begin="0.7s" repeatCount="indefinite"/>
               </circle>
-              <g fill="#3b82f6">
-                <circle cx="60" cy="80" r="4"/>
-                <circle cx="360" cy="240" r="4"/>
-                <circle cx="80" cy="250" r="4"/>
-                <circle cx="340" cy="90" r="4"/>
-              </g>
-              <!-- GPU 主体:整体呼吸浮动 -->
-              <g class="hp-gpu-float">
-                <rect x="130" y="100" width="160" height="120" rx="14" fill="#1d2b45" stroke="#334a6b" stroke-width="2"/>
-                <rect x="150" y="120" width="120" height="80" rx="8" fill="url(#hp-gpu-chip)" filter="url(#hp-gpu-glow)" class="hp-gpu-core"/>
-                <text x="210" y="168" text-anchor="middle" fill="#fff" font-size="26" font-weight="700" font-family="monospace">GPU</text>
-                <rect x="152" y="122" width="6" height="76" rx="3" fill="#fff" opacity=".7" class="hp-gpu-scan"/>
-                <!-- 散热纹理 -->
-                <g stroke="#334a6b" stroke-width="3" stroke-linecap="round">
-                  <path d="M110 115 v90"/><path d="M122 115 v90"/>
-                  <path d="M298 115 v90"/><path d="M310 115 v90"/>
-                </g>
-                <!-- 状态灯 -->
-                <circle cx="150" cy="230" r="5" fill="#30d158">
-                  <animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="170" cy="230" r="5" fill="#0090ff">
-                  <animate attributeName="opacity" values="0.25;1;0.25" dur="1s" repeatCount="indefinite"/>
-                </circle>
-                <!-- 数据吞吐指示条 -->
-                <g class="hp-gpu-bars">
-                  <rect x="252" y="222" width="6" height="10" rx="3" fill="#00c6ff"/>
-                  <rect x="262" y="218" width="6" height="14" rx="3" fill="#30d158"/>
-                  <rect x="272" y="224" width="6" height="8" rx="3" fill="#7b5cff"/>
-                </g>
+              <circle cx="210" cy="176" r="13" fill="#0b1220" stroke="#334a6b" stroke-width="2"/>
+              <circle cx="210" cy="176" r="6" fill="url(#hp-dc-fan)" class="hp-dc-core"/>
+              <filter id="hp-dc-glow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="3" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+
+              <!-- 顶部负载弧形仪表 -->
+              <g transform="translate(210 52)">
+                <path d="M-34 14a34 34 0 0 1 68 0" stroke="#1c2d47" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M-34 14a34 34 0 0 1 68 0" stroke="url(#hp-dc-fan)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="107" class="hp-dc-arc"/>
+                <text x="0" y="10" text-anchor="middle" fill="#9bd8ff" font-size="13" font-weight="700" font-family="monospace" class="hp-dc-pct">78%</text>
               </g>
               <text x="352" y="296" text-anchor="end" fill="#5b6b85" font-size="12">AI COMPUTING POWER</text>
             </svg>
@@ -860,6 +902,91 @@ svg [class*=' hi-'] {
 @keyframes hi-knob {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(8px); }
+}
+
+/* ============ 算力服务数据中心插图动画 ============ */
+.hp-dc-fanspin,
+.hp-dc-core,
+.hp-dc-eq rect,
+.hp-dc-heat path,
+.hp-dc-heat2 path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hp-dc-fanspin {
+  animation: hp-dc-spin 1.6s linear infinite;
+}
+.hp-dc-spin2 {
+  animation-duration: 1.3s;
+  animation-direction: reverse;
+}
+.hp-dc-unit {
+  animation: hp-dc-unit 3.2s ease-in-out infinite;
+}
+.hp-dc-u2 {
+  animation-delay: 1.6s;
+}
+.hp-dc-eq rect {
+  transform-origin: 50% 100%;
+  animation: hi-eq 0.8s ease-in-out infinite;
+}
+.hp-dc-eq rect:nth-child(2) { animation-delay: 0.15s; }
+.hp-dc-eq rect:nth-child(3) { animation-delay: 0.3s; }
+.hp-dc-eq rect:nth-child(4) { animation-delay: 0.45s; }
+.hp-dc-core {
+  animation: hp-dc-core 1.6s ease-in-out infinite;
+}
+.hp-dc-heat path {
+  animation: hp-dc-heat 1.8s ease-out infinite;
+}
+.hp-dc-heat2 path {
+  animation-delay: 0.5s;
+}
+.hp-dc-arc {
+  stroke-dasharray: 84;
+  animation: hp-dc-arc 2.6s ease-in-out infinite;
+}
+.hp-dc-pct {
+  animation: hp-dc-pct 2.6s ease-in-out infinite;
+}
+
+@keyframes hp-dc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes hp-dc-unit {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes hp-dc-core {
+  0%, 100% { transform: scale(0.82); opacity: 0.85; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+@keyframes hp-dc-heat {
+  0% { transform: translateY(4px); opacity: 0; }
+  30% { opacity: 0.6; }
+  100% { transform: translateY(-14px); opacity: 0; }
+}
+@keyframes hp-dc-arc {
+  0%, 100% { stroke-dasharray: 60 107; }
+  50% { stroke-dasharray: 84 107; }
+}
+@keyframes hp-dc-pct {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-dc-fanspin,
+  .hp-dc-unit,
+  .hp-dc-core,
+  .hp-dc-heat path,
+  .hp-dc-heat2 path,
+  .hp-dc-arc,
+  .hp-dc-pct,
+  .hp-dc-eq rect {
+    animation: none !important;
+  }
 }
 @keyframes hi-mq {
   0%, 100% { transform: translateX(0) scale(0.7); opacity: 0.35; }
