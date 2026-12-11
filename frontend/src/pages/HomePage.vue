@@ -49,6 +49,13 @@ const openLlmPlatform = () => {
   window.open('https://new-api-itc.ynu.edu.cn/', '_blank', 'noopener,noreferrer')
 }
 
+// 算力服务：能力亮点
+const computeFeatures = [
+  { icon: 'cards', title: '多种算力卡', desc: 'RTX 4090、L20、PPU-810E 等多型号可选，按需匹配任务' },
+  { icon: 'elastic', title: '弹性分配', desc: '按任务规模与时长申请资源，用完释放，不浪费算力' },
+  { icon: 'oneshop', title: '一站式申请', desc: '沟通、申请、审核三步获取算力，申请通过即可上手' }
+]
+
 const openCreateAgent = () => {
   window.open('https://agent.ynu.edu.cn/', '_blank', 'noopener,noreferrer')
 }
@@ -395,6 +402,169 @@ onMounted(async () => {
         </div>
       </div>
     </div>
+    <!-- 算力服务 -->
+    <div class="relative py-[80px]">
+      <!-- 浅蓝绿渐变薄雾背景 -->
+      <div class="absolute inset-0 bg-gradient-to-b from-[#eefaff] via-white to-[#effaf3]"></div>
+      <div class="pointer-events-none absolute left-[10%] top-[24%] h-48 w-48 rounded-full bg-[#9bd8ff]/35 blur-3xl anim-blob"></div>
+      <div class="pointer-events-none absolute right-[12%] bottom-[20%] h-44 w-44 rounded-full bg-[#b8f0d8]/40 blur-3xl anim-blob anim-blob-2"></div>
+
+      <div class="relative mx-auto max-w-[1200px] px-[16px]">
+        <!-- 介绍卡片（左文右图） -->
+        <div v-reveal class="apple-card apple-card-hover grid items-center gap-[48px] p-[40px] lg:grid-cols-[1fr_440px] lg:p-[56px]">
+          <div v-reveal="{ direction: 'left', delay: 100 }">
+            <p class="mb-[14px] inline-flex items-center gap-[6px] rounded-full bg-[#30d158]/10 px-[14px] py-[6px] text-[13px] font-[600] text-[#1f9d41]">
+              <span class="h-[6px] w-[6px] rounded-full bg-gradient-to-r from-[#30d158] to-[#00c6ff] badge-dot"></span>
+              GPU COMPUTING
+            </p>
+            <h2 class="text-[32px] font-[700] leading-[42px] lg:text-[40px] lg:leading-[52px]">
+              <span class="text-gradient">算力服务</span><br />
+              <span class="text-[#1d1d1f]">校内 GPU 算力，让 AI 触手可及</span>
+            </h2>
+            <p class="mt-[24px] text-[15px] text-[#515154] leading-[30px]">
+              算力服务整合校内 GPU 资源，面向教学实验、科研训练、学科竞赛与校园 AI 应用验证提供弹性算力支持。
+              平台支持多种主流算力卡，覆盖从课程实验的小规模推理，到大模型分布式训练的高性能计算场景，
+              助力师生专注模型与应用本身，无需关心底层基础设施。
+            </p>
+            <p class="mt-[28px] flex flex-wrap gap-[14px]">
+              <el-button type="primary" round size="large" class="!px-[32px]" @click="router.push('/compute-platform')">查看详情</el-button>
+            </p>
+          </div>
+          <div v-reveal="{ direction: 'right', delay: 200 }" class="overflow-hidden rounded-[20px] shadow-[0_16px_48px_rgba(29,42,68,0.16)]">
+            <svg viewBox="0 0 420 320" class="h-auto w-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hp-gpu-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0b1220"/>
+                  <stop offset="100%" stop-color="#16233c"/>
+                </linearGradient>
+                <linearGradient id="hp-gpu-chip" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#30d158"/>
+                  <stop offset="50%" stop-color="#00c6ff"/>
+                  <stop offset="100%" stop-color="#7b5cff">
+                    <animate attributeName="stop-color" values="#7b5cff;#30d158;#7b5cff" dur="3s" repeatCount="indefinite"/>
+                  </stop>
+                </linearGradient>
+                <filter id="hp-gpu-glow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="3" result="b"/>
+                  <feMerge>
+                    <feMergeNode in="b"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <rect width="420" height="320" rx="20" fill="url(#hp-gpu-bg)"/>
+              <!-- 电路走线:光脉冲沿线路流动 -->
+              <g stroke="#2b3a55" stroke-width="2" fill="none">
+                <path id="hp-t1" d="M60 80 h60 v40 h50"/>
+                <path id="hp-t2" d="M360 240 h-70 v-40 h-40"/>
+                <path d="M80 250 h80"/>
+                <path d="M340 90 h-50"/>
+              </g>
+              <circle r="4" fill="#00c6ff" filter="url(#hp-gpu-glow)">
+                <animateMotion dur="1.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+                  <mpath href="#hp-t1"/>
+                </animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="4" fill="#30d158" filter="url(#hp-gpu-glow)">
+                <animateMotion dur="1.9s" begin="0.6s" repeatCount="indefinite">
+                  <mpath href="#hp-t2"/>
+                </animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.9s" begin="0.6s" repeatCount="indefinite"/>
+              </circle>
+              <g fill="#3b82f6">
+                <circle cx="60" cy="80" r="4"/>
+                <circle cx="360" cy="240" r="4"/>
+                <circle cx="80" cy="250" r="4"/>
+                <circle cx="340" cy="90" r="4"/>
+              </g>
+              <!-- GPU 主体:整体呼吸浮动 -->
+              <g class="hp-gpu-float">
+                <rect x="130" y="100" width="160" height="120" rx="14" fill="#1d2b45" stroke="#334a6b" stroke-width="2"/>
+                <rect x="150" y="120" width="120" height="80" rx="8" fill="url(#hp-gpu-chip)" filter="url(#hp-gpu-glow)" class="hp-gpu-core"/>
+                <text x="210" y="168" text-anchor="middle" fill="#fff" font-size="26" font-weight="700" font-family="monospace">GPU</text>
+                <rect x="152" y="122" width="6" height="76" rx="3" fill="#fff" opacity=".7" class="hp-gpu-scan"/>
+                <!-- 散热纹理 -->
+                <g stroke="#334a6b" stroke-width="3" stroke-linecap="round">
+                  <path d="M110 115 v90"/><path d="M122 115 v90"/>
+                  <path d="M298 115 v90"/><path d="M310 115 v90"/>
+                </g>
+                <!-- 状态灯 -->
+                <circle cx="150" cy="230" r="5" fill="#30d158">
+                  <animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="170" cy="230" r="5" fill="#0090ff">
+                  <animate attributeName="opacity" values="0.25;1;0.25" dur="1s" repeatCount="indefinite"/>
+                </circle>
+                <!-- 数据吞吐指示条 -->
+                <g class="hp-gpu-bars">
+                  <rect x="252" y="222" width="6" height="10" rx="3" fill="#00c6ff"/>
+                  <rect x="262" y="218" width="6" height="14" rx="3" fill="#30d158"/>
+                  <rect x="272" y="224" width="6" height="8" rx="3" fill="#7b5cff"/>
+                </g>
+              </g>
+              <text x="352" y="296" text-anchor="end" fill="#5b6b85" font-size="12">AI COMPUTING POWER</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 能力亮点 -->
+        <div class="mt-[44px] grid gap-[20px] sm:grid-cols-3">
+          <div
+            v-for="(feature, index) in computeFeatures"
+            :key="feature.title"
+            v-reveal="{ delay: 100 + index * 90 }"
+            class="apple-card apple-card-hover group p-[26px]"
+          >
+            <div class="h-[56px] w-[56px] transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
+              <!-- 多种算力卡:层叠卡牌轮换 -->
+              <svg v-if="feature.icon === 'cards'" viewBox="0 0 48 48" class="h-full w-full" fill="none" aria-hidden="true">
+                <rect x="13" y="6" width="28" height="34" rx="4.5" fill="#0ea5e9" opacity=".4" class="hi-card"/>
+                <rect x="6" y="10" width="28" height="34" rx="4.5" fill="url(#hp-cards)"/>
+                <path d="M11.5 18h17" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75" class="hi-sweep"/>
+                <path d="M11.5 25h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".45"/>
+                <circle cx="28" cy="36" r="3" fill="#30d158" class="hi-blink"/>
+                <defs>
+                  <linearGradient id="hp-cards" x1="6" y1="10" x2="34" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <!-- 弹性分配:滑块调节 -->
+              <svg v-else-if="feature.icon === 'elastic'" viewBox="0 0 48 48" class="h-full w-full" fill="none" aria-hidden="true">
+                <g stroke="#22c55e" stroke-width="2.6" stroke-linecap="round" opacity=".5">
+                  <path d="M8 15h32M8 24h32M8 33h32"/>
+                </g>
+                <circle cx="19" cy="15" r="4.4" fill="url(#hp-el)" class="hi-knob"/>
+                <circle cx="31" cy="24" r="4.4" fill="url(#hp-el)" class="hi-knob hi-e2"/>
+                <circle cx="15" cy="33" r="4.4" fill="url(#hp-el)" class="hi-knob hi-b3"/>
+                <circle cx="20.4" cy="9" r="2" fill="#fbbf24" class="hi-tw"/>
+                <defs>
+                  <linearGradient id="hp-el" x1="10" y1="11" x2="36" y2="37" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <!-- 一站式申请:盖章通过 -->
+              <svg v-else viewBox="0 0 48 48" class="h-full w-full" fill="none" aria-hidden="true">
+                <rect x="7" y="5" width="34" height="38" rx="5" fill="#fff" stroke="#16a34a" stroke-width="2.4"/>
+                <path d="M13 13h12M13 19h22" stroke="#86efac" stroke-width="3" stroke-linecap="round" class="hi-flow"/>
+                <circle cx="30" cy="30" r="10" fill="url(#hp-stamp)" class="hi-pump"/>
+                <path d="M25 30l3.6 3.6 7-8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="hi-check"/>
+                <circle cx="9.5" cy="9" r="2" fill="#fbbf24" class="hi-tw"/>
+                <defs>
+                  <linearGradient id="hp-stamp" x1="20" y1="20" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h3 class="mt-[16px] text-[17px] font-[700] text-[#1d1d1f]">{{ feature.title }}</h3>
+            <p class="mt-[8px] text-[13px] leading-[22px] text-[#86868b]">{{ feature.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -570,6 +740,9 @@ svg [class*=' hi-'] {
 .hi-b3 {
   animation-delay: 0.76s;
 }
+.hi-knob {
+  animation: hi-knob 2.4s ease-in-out infinite;
+}
 .hi-echo {
   animation: hi-echo 1.5s ease-out infinite;
 }
@@ -683,6 +856,10 @@ svg [class*=' hi-'] {
 @keyframes hi-sweep {
   0% { stroke-dashoffset: 0; }
   100% { stroke-dashoffset: -40; }
+}
+@keyframes hi-knob {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
 }
 @keyframes hi-mq {
   0%, 100% { transform: translateX(0) scale(0.7); opacity: 0.35; }
